@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% set active_nav = "items" %}
+{% block title %}{% if item.id %}Edit item{% else %}New item{% endif %} — Instacart Staples{% endblock %}
+{% block content %}
+<div class="max-w-2xl">
+  <h1 class="text-xl font-semibold mb-4">{% if item.id %}Edit item{% else %}New item{% endif %}</h1>
+
+  {% if errors %}
+  <div class="mb-4 rounded border border-rose-300 bg-rose-50 px-3 py-2 text-sm text-rose-900">
+    <ul class="list-disc list-inside">{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>
+  </div>
+  {% endif %}
+
+  <form method="post" action="{% if item.id %}/items/{{ item.id }}{% else %}/items{% endif %}" class="bg-white border border-slate-200 rounded p-4 space-y-3">
+    <div>
+      <label class="block text-xs font-medium text-slate-600 mb-1">Name *</label>
+      <input class="w-full rounded border border-slate-300 px-2 py-1 text-sm" name="name" value="{{ item.name or '' }}" required />
+    </div>
+    <div class="grid grid-cols-2 gap-3">
+      <div>
+        <label class="block text-xs font-medium text-slate-600 mb-1">Quantity *</label>
+        <input class="w-full rounded border border-slate-300 px-2 py-1 text-sm" name="quantity" type="number" step="0.01" min="0.01" value="{{ item.quantity or 1 }}" required />
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-slate-600 mb-1">Unit</label>
+        <input class="w-full rounded border border-slate-300 px-2 py-1 text-sm" name="unit" value="{{ item.unit or '' }}" placeholder="carton, gallon, lb, oz, count" />
+      </div>
+    </div>
+    <div>
+      <label class="block text-xs font-medium text-slate-600 mb-1">Preferred brand</label>
+      <input class="w-full rounded border border-slate-300 px-2 py-1 text-sm" name="preferred_brand" value="{{ item.preferred_brand or '' }}" />
+    </div>
+    <div>
+      <label class="block text-xs font-medium text-slate-600 mb-1">UPCs (comma-separated, optional)</label>
+      <input class="w-full rounded border border-slate-300 px-2 py-1 text-sm" name="upcs" value="{{ item.upcs or '' }}" />
+    </div>
+    <div>
+      <label class="block text-xs font-medium text-slate-600 mb-1">Display text (overrides line item label)</label>
+      <input class="w-full rounded border border-slate-300 px-2 py-1 text-sm" name="display_text" value="{{ item.display_text or '' }}" />
+    </div>
+    <div>
+      <label class="block text-xs font-medium text-slate-600 mb-1">Notes</label>
+      <textarea class="w-full rounded border border-slate-300 px-2 py-1 text-sm" name="notes" rows="2">{{ item.notes or '' }}</textarea>
+    </div>
+    <div class="flex items-center gap-2">
+      <input type="checkbox" name="active" id="active" {% if item.active or item.id is none %}checked{% endif %} />
+      <label for="active" class="text-sm">Active</label>
+    </div>
+    <div class="flex justify-between pt-2">
+      <a href="/items" class="text-sm text-slate-500 hover:underline">Cancel</a>
+      <button class="rounded bg-emerald-600 hover:bg-emerald-700 text-white text-sm px-4 py-1.5">Save item</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

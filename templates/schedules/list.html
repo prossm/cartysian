@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% set active_nav = "schedules" %}
+{% block title %}Schedules — Instacart Staples{% endblock %}
+{% block content %}
+<div class="flex items-center justify-between mb-4">
+  <h1 class="text-xl font-semibold">Schedules</h1>
+  <a href="/schedules/new" class="rounded bg-emerald-600 hover:bg-emerald-700 text-white text-sm px-3 py-1.5">+ New schedule</a>
+</div>
+
+<div class="bg-white border border-slate-200 rounded">
+  {% if schedules %}
+  <table class="w-full text-sm">
+    <thead class="text-left text-xs text-slate-500 uppercase">
+      <tr>
+        <th class="py-2 px-3">Name</th>
+        <th class="py-2 px-3">Frequency</th>
+        <th class="py-2 px-3">Retailer</th>
+        <th class="py-2 px-3">Items</th>
+        <th class="py-2 px-3">Next run</th>
+        <th class="py-2 px-3">Active</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for sc in schedules %}
+      <tr class="border-t border-slate-100">
+        <td class="py-2 px-3 font-medium">{{ sc.name }}</td>
+        <td class="py-2 px-3 text-slate-700">{{ sc.frequency_label }}</td>
+        <td class="py-2 px-3 text-slate-700">{{ sc.retailer_key }}</td>
+        <td class="py-2 px-3 text-slate-700">{{ sc.item_count }}</td>
+        <td class="py-2 px-3 text-slate-700">
+          <div>{{ sc.next_run_human or '—' }}</div>
+          {% if sc.next_run_iso %}<div class="text-xs text-slate-400">{{ sc.next_run_iso }}</div>{% endif %}
+        </td>
+        <td class="py-2 px-3">
+          {% if sc.active %}<span class="text-emerald-700 text-xs">●</span>{% else %}<span class="text-slate-300 text-xs">●</span>{% endif %}
+        </td>
+        <td class="py-2 px-3 text-right whitespace-nowrap">
+          <form class="inline" hx-post="/schedules/{{ sc.id }}/run" hx-swap="none">
+            <button class="text-xs text-emerald-700 hover:underline">Run now</button>
+          </form>
+          <a href="/schedules/{{ sc.id }}/edit" class="text-xs text-emerald-700 hover:underline ml-3">Edit</a>
+          <form class="inline" hx-post="/schedules/{{ sc.id }}/delete" hx-confirm="Delete '{{ sc.name }}'?" hx-target="body" hx-swap="outerHTML">
+            <button class="text-xs text-rose-700 hover:underline ml-3">Delete</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="p-6 text-sm text-slate-500">No schedules yet. Click "+ New schedule" to create one.</p>
+  {% endif %}
+</div>
+{% endblock %}

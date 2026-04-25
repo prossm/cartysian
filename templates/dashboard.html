@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% set active_nav = "dashboard" %}
+{% block title %}Dashboard — Instacart Staples{% endblock %}
+{% block content %}
+<section class="grid md:grid-cols-2 gap-6">
+  <div class="bg-white border border-slate-200 rounded p-4">
+    <h2 class="text-sm font-semibold uppercase tracking-wide text-slate-600 mb-3">Upcoming runs</h2>
+    {% if upcoming %}
+    <ul class="divide-y divide-slate-100 text-sm">
+      {% for u in upcoming %}
+      <li class="py-2 flex items-center justify-between gap-3">
+        <div>
+          <div class="font-medium">{{ u.name }}</div>
+          <div class="text-slate-500 text-xs">{{ u.retailer_key }} · {{ u.item_count }} item{{ '' if u.item_count == 1 else 's' }}</div>
+        </div>
+        <div class="text-right">
+          <div class="text-xs text-slate-500">{{ u.next_run_human }}</div>
+          <div class="text-xs text-slate-400">{{ u.next_run_iso }}</div>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="text-sm text-slate-500">No active schedules. <a class="underline" href="/schedules">Create one</a>.</p>
+    {% endif %}
+  </div>
+
+  <div class="bg-white border border-slate-200 rounded p-4">
+    <h2 class="text-sm font-semibold uppercase tracking-wide text-slate-600 mb-3">Active schedules</h2>
+    {% if active_schedules %}
+    <ul class="divide-y divide-slate-100 text-sm">
+      {% for sc in active_schedules %}
+      <li class="py-2 flex items-center justify-between gap-3">
+        <div>
+          <div class="font-medium">{{ sc.name }}</div>
+          <div class="text-slate-500 text-xs">{{ sc.frequency }} · {{ sc.item_count }} item{{ '' if sc.item_count == 1 else 's' }}</div>
+        </div>
+        <form hx-post="/schedules/{{ sc.id }}/run" hx-swap="none">
+          <button class="rounded bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-3 py-1">Run now</button>
+        </form>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="text-sm text-slate-500">No active schedules yet.</p>
+    {% endif %}
+  </div>
+</section>
+
+<section class="mt-6 bg-white border border-slate-200 rounded p-4">
+  <div class="flex items-center justify-between mb-3">
+    <h2 class="text-sm font-semibold uppercase tracking-wide text-slate-600">Recent orders</h2>
+    <a href="/orders" class="text-xs text-emerald-700 hover:underline">View all</a>
+  </div>
+  {% if recent_orders %}
+  <table class="w-full text-sm">
+    <thead class="text-left text-xs text-slate-500 uppercase">
+      <tr><th class="py-1 pr-3">When</th><th class="py-1 pr-3">Schedule</th><th class="py-1 pr-3">Source</th><th class="py-1 pr-3">Status</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for o in recent_orders %}
+      <tr class="border-t border-slate-100">
+        <td class="py-2 pr-3 text-slate-600">{{ o.triggered_at_human }}</td>
+        <td class="py-2 pr-3">{{ o.schedule_name or '—' }}</td>
+        <td class="py-2 pr-3 text-slate-500">{{ o.triggered_by }}</td>
+        <td class="py-2 pr-3">
+          <span class="inline-block rounded text-xs px-2 py-0.5
+            {% if o.status == 'generated' %}bg-emerald-100 text-emerald-800
+            {% elif o.status == 'failed' %}bg-rose-100 text-rose-800
+            {% elif o.status == 'completed' %}bg-blue-100 text-blue-800
+            {% else %}bg-slate-100 text-slate-700{% endif %}">{{ o.status }}</span>
+        </td>
+        <td class="py-2 text-right">
+          {% if o.instacart_url %}
+          <a class="text-xs text-emerald-700 hover:underline" href="{{ o.instacart_url }}" target="_blank" rel="noopener">Open</a>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="text-sm text-slate-500">No orders generated yet.</p>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% set active_nav = "settings" %}
+{% block title %}Settings — Instacart Staples{% endblock %}
+{% block content %}
+<div class="max-w-2xl">
+  <h1 class="text-xl font-semibold mb-4">Settings</h1>
+  <p class="text-sm text-slate-500 mb-4">Settings here override the matching <code>.env</code> values at runtime. Leave a field blank to fall back to <code>.env</code>.</p>
+
+  {% if saved %}
+  <div class="mb-4 rounded border border-emerald-300 bg-emerald-50 px-3 py-2 text-sm text-emerald-900">Saved.</div>
+  {% endif %}
+
+  <form method="post" action="/settings" class="bg-white border border-slate-200 rounded p-4 space-y-3">
+    <div>
+      <label class="block text-xs font-medium text-slate-600 mb-1">Default postal code</label>
+      <input class="w-full rounded border border-slate-300 px-2 py-1 text-sm" name="DEFAULT_POSTAL_CODE" value="{{ values.DEFAULT_POSTAL_CODE }}" />
+    </div>
+    <div>
+      <label class="block text-xs font-medium text-slate-600 mb-1">Default retailer key</label>
+      <input class="w-full rounded border border-slate-300 px-2 py-1 text-sm" name="DEFAULT_RETAILER_KEY" value="{{ values.DEFAULT_RETAILER_KEY }}" />
+    </div>
+    <div>
+      <label class="block text-xs font-medium text-slate-600 mb-1">Timezone</label>
+      <input class="w-full rounded border border-slate-300 px-2 py-1 text-sm" name="TZ" value="{{ values.TZ }}" placeholder="America/New_York" />
+      <p class="text-xs text-slate-500 mt-1">Restart the server to fully apply timezone changes to the scheduler.</p>
+    </div>
+
+    <div>
+      <label class="block text-xs font-medium text-slate-600 mb-1">Notification method</label>
+      <select name="NOTIFICATION_METHOD" class="w-full rounded border border-slate-300 px-2 py-1 text-sm">
+        {% for opt in ['ntfy','email','none'] %}
+        <option value="{{ opt }}" {% if values.NOTIFICATION_METHOD == opt %}selected{% endif %}>{{ opt }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <fieldset class="border border-slate-200 rounded p-3">
+      <legend class="text-xs text-slate-500 px-1">ntfy</legend>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Server</label>
+          <input class="w-full rounded border border-slate-300 px-2 py-1 text-sm" name="NTFY_SERVER" value="{{ values.NTFY_SERVER }}" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Topic</label>
+          <input class="w-full rounded border border-slate-300 px-2 py-1 text-sm" name="NTFY_TOPIC" value="{{ values.NTFY_TOPIC }}" />
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset class="border border-slate-200 rounded p-3">
+      <legend class="text-xs text-slate-500 px-1">SMTP (email)</legend>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Host</label>
+          <input class="w-full rounded border border-slate-300 px-2 py-1 text-sm" name="SMTP_HOST" value="{{ values.SMTP_HOST }}" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Port</label>
+          <input class="w-full rounded border border-slate-300 px-2 py-1 text-sm" name="SMTP_PORT" value="{{ values.SMTP_PORT }}" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">User</label>
+          <input class="w-full rounded border border-slate-300 px-2 py-1 text-sm" name="SMTP_USER" value="{{ values.SMTP_USER }}" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Password</label>
+          <input type="password" class="w-full rounded border border-slate-300 px-2 py-1 text-sm" name="SMTP_PASS" value="{{ values.SMTP_PASS }}" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">From</label>
+          <input class="w-full rounded border border-slate-300 px-2 py-1 text-sm" name="SMTP_FROM" value="{{ values.SMTP_FROM }}" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">To</label>
+          <input class="w-full rounded border border-slate-300 px-2 py-1 text-sm" name="SMTP_TO" value="{{ values.SMTP_TO }}" />
+        </div>
+        <div class="flex items-center gap-2 col-span-2">
+          <input type="checkbox" name="SMTP_USE_TLS" id="smtp_tls" value="true" {% if values.SMTP_USE_TLS in ('true','1','yes','on') %}checked{% endif %} />
+          <label for="smtp_tls" class="text-sm">Use STARTTLS (uncheck for SMTPS / SSL on connect)</label>
+        </div>
+      </div>
+    </fieldset>
+
+    <div class="flex justify-end pt-2">
+      <button class="rounded bg-emerald-600 hover:bg-emerald-700 text-white text-sm px-4 py-1.5">Save settings</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

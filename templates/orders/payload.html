@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% set active_nav = "orders" %}
+{% block title %}Order #{{ order.id }} payload — Instacart Staples{% endblock %}
+{% block content %}
+<div class="flex items-center justify-between mb-4">
+  <h1 class="text-xl font-semibold">Order #{{ order.id }} payload</h1>
+  <a href="/orders" class="text-sm text-slate-500 hover:underline">← Back</a>
+</div>
+
+<section class="grid md:grid-cols-2 gap-4">
+  <div class="bg-white border border-slate-200 rounded p-3">
+    <h2 class="text-xs font-semibold uppercase text-slate-500 mb-2">Request</h2>
+    <pre class="text-xs whitespace-pre-wrap bg-slate-50 border border-slate-200 rounded p-2 overflow-auto max-h-[60vh]">{{ request_pretty }}</pre>
+  </div>
+  <div class="bg-white border border-slate-200 rounded p-3">
+    <h2 class="text-xs font-semibold uppercase text-slate-500 mb-2">Response</h2>
+    <pre class="text-xs whitespace-pre-wrap bg-slate-50 border border-slate-200 rounded p-2 overflow-auto max-h-[60vh]">{{ response_pretty }}</pre>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% set active_nav = "schedules" %}
+{% block title %}{% if schedule.id %}Edit schedule{% else %}New schedule{% endif %} — Instacart Staples{% endblock %}
+{% block content %}
+<div class="max-w-3xl">
+  <h1 class="text-xl font-semibold mb-4">{% if schedule.id %}Edit schedule{% else %}New schedule{% endif %}</h1>
+
+  {% if errors %}
+  <div class="mb-4 rounded border border-rose-300 bg-rose-50 px-3 py-2 text-sm text-rose-900">
+    <ul class="list-disc list-inside">{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>
+  </div>
+  {% endif %}
+
+  <form method="post" action="{% if schedule.id %}/schedules/{{ schedule.id }}{% else %}/schedules{% endif %}" class="bg-white border border-slate-200 rounded p-4 space-y-3">
+    <div>
+      <label class="block text-xs font-medium text-slate-600 mb-1">Name *</label>
+      <input class="w-full rounded border border-slate-300 px-2 py-1 text-sm" name="name" value="{{ schedule.name or '' }}" required />
+    </div>
+
+    <div class="grid grid-cols-3 gap-3">
+      <div>
+        <label class="block text-xs font-medium text-slate-600 mb-1">Frequency *</label>
+        <select name="frequency" id="frequency" class="w-full rounded border border-slate-300 px-2 py-1 text-sm"
+                onchange="document.querySelectorAll('[data-freq]').forEach(el => { el.style.display = el.dataset.freq.split(',').includes(this.value) ? '' : 'none'; });">
+          {% for opt in ['weekly','biweekly','monthly','custom_cron'] %}
+          <option value="{{ opt }}" {% if schedule.frequency == opt %}selected{% endif %}>{{ opt }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div data-freq="weekly,biweekly" {% if schedule.frequency not in ('weekly','biweekly') %}style="display:none"{% endif %}>
+        <label class="block text-xs font-medium text-slate-600 mb-1">Day of week</label>
+        <select name="day_of_week" class="w-full rounded border border-slate-300 px-2 py-1 text-sm">
+          {% for i, name in [(0,'Mon'),(1,'Tue'),(2,'Wed'),(3,'Thu'),(4,'Fri'),(5,'Sat'),(6,'Sun')] %}
+          <option value="{{ i }}" {% if schedule.day_of_week == i %}selected{% endif %}>{{ name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div data-freq="monthly" {% if schedule.frequency != 'monthly' %}style="display:none"{% endif %}>
+        <label class="block text-xs font-medium text-slate-600 mb-1">Day of month (1–28)</label>
+        <input class="w-full rounded border border-slate-300 px-2 py-1 text-sm" type="number" name="day_of_month" min="1" max="28" value="{{ schedule.day_of_month or 1 }}" />
+      </div>
+    </div>
+
+    <div data-freq="weekly,biweekly,monthly" {% if schedule.frequency == 'custom_cron' %}style="display:none"{% endif %}>
+      <label class="block text-xs font-medium text-slate-600 mb-1">Time of day (HH:MM, 24h)</label>
+      <input class="w-full rounded border border-slate-300 px-2 py-1 text-sm" name="time_of_day" value="{{ schedule.time_of_day or '09:00' }}" placeholder="09:00" />
+    </div>
+
+    <div data-freq="custom_cron" {% if schedule.frequency != 'custom_cron' %}style="display:none"{% endif %}>
+      <label class="block text-xs font-medium text-slate-600 mb-1">Cron expression (5-field)</label>
+      <input class="w-full rounded border border-slate-300 px-2 py-1 text-sm" name="cron_expression" value="{{ schedule.cron_expression or '' }}" placeholder="0 9 * * 1" />
+      <p class="text-xs text-slate-500 mt-1">Standard cron: <code>min hour day-of-month month day-of-week</code></p>
+    </div>
+
+    <div class="grid grid-cols-3 gap-3">
+      <div>
+        <label class="block text-xs font-medium text-slate-600 mb-1">Postal code *</label>
+        <input class="w-full rounded border border-slate-300 px-2 py-1 text-sm" name="postal_code" id="postal_code" value="{{ schedule.postal_code or default_postal_code }}" required />
+      </div>
+      <div class="col-span-2">
+        <label class="block text-xs font-medium text-slate-600 mb-1">Retailer key *</label>
+        <div class="flex gap-2">
+          <input class="w-full rounded border border-slate-300 px-2 py-1 text-sm" name="retailer_key" id="retailer_key" value="{{ schedule.retailer_key or default_retailer_key }}" required />
+          <button type="button" class="rounded bg-slate-200 hover:bg-slate-300 text-xs px-3"
+                  hx-get="/api/retailers" hx-include="[name=postal_code]" hx-target="#retailer_options" hx-swap="innerHTML">Lookup</button>
+        </div>
+        <div id="retailer_options" class="text-xs mt-2"></div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-2 gap-3">
+      <div>
+        <label class="block text-xs font-medium text-slate-600 mb-1">Expires in (days)</label>
+        <input class="w-full rounded border border-slate-300 px-2 py-1 text-sm" type="number" name="expires_in_days" min="1" max="365" value="{{ schedule.expires_in_days or 7 }}" />
+      </div>
+      <div class="flex items-center pt-5 gap-2">
+        <input type="checkbox" name="active" id="active" {% if schedule.active or schedule.id is none %}checked{% endif %} />
+        <label for="active" class="text-sm">Active</label>
+      </div>
+    </div>
+
+    <div>
+      <label class="block text-xs font-medium text-slate-600 mb-2">Items in this schedule</label>
+      {% if all_items %}
+      <div class="grid grid-cols-2 md:grid-cols-3 gap-1 max-h-72 overflow-y-auto border border-slate-200 rounded p-2">
+        {% for it in all_items %}
+        <label class="flex items-center gap-2 text-sm">
+          <input type="checkbox" name="item_ids" value="{{ it.id }}" {% if it.id in selected_item_ids %}checked{% endif %} />
+          <span>{{ it.name }}{% if not it.active %} <span class="text-xs text-slate-400">(inactive)</span>{% endif %}</span>
+        </label>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="text-sm text-slate-500">No items defined yet. <a href="/items/new" class="underline">Create one</a> first.</p>
+      {% endif %}
+    </div>
+
+    <div class="flex justify-between pt-2">
+      <a href="/schedules" class="text-sm text-slate-500 hover:underline">Cancel</a>
+      <button class="rounded bg-emerald-600 hover:bg-emerald-700 text-white text-sm px-4 py-1.5">Save schedule</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

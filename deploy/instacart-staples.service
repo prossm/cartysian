@@ -1,0 +1,25 @@
+[Unit]
+Description=Instacart Staples (recurring grocery cart generator)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# Adjust User/Group and paths to match your Pi setup.
+User=pi
+Group=pi
+WorkingDirectory=/home/pi/instacart-staples
+EnvironmentFile=/home/pi/instacart-staples/.env
+ExecStart=/home/pi/instacart-staples/.venv/bin/python -m uvicorn main:app --host 0.0.0.0 --port 8080
+Restart=on-failure
+RestartSec=5
+
+# Hardening (optional but recommended)
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=read-only
+ReadWritePaths=/home/pi/instacart-staples/data
+
+[Install]
+WantedBy=multi-user.target
