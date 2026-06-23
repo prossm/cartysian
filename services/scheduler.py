@@ -257,12 +257,15 @@ def run_schedule(schedule_id: int, *, triggered_by: str = "schedule") -> Optiona
         schedule.last_run_at = datetime.now(timezone.utc)
         s.flush()
         order_id = order.id
+        # Capture before the session closes: committing expires ORM attributes,
+        # and `schedule` is detached once we leave the scope.
+        schedule_name = schedule.name
+        item_count = len(items)
 
-    item_count = len(items)
     notifier.notify(
-        subject=f"[Instacart] {schedule.name} ready ({item_count} items)",
+        subject=f"[Instacart] {schedule_name} ready ({item_count} items)",
         body=(
-            f"Your '{schedule.name}' cart is ready. Tap to open in Instacart, "
+            f"Your '{schedule_name}' cart is ready. Tap to open in Instacart, "
             f"pick a delivery window, and check out."
         ),
         url=result.url,
